@@ -1,0 +1,85 @@
+<!-- analisis/templates/analisis/index.html -->
+{% extends 'analisis/base.html' %}
+{% load static %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card p-3 mb-3 shadow-sm">
+      <h5>Subir CSV</h5>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ upload_form.csv_file }}
+        <div class="mt-3">
+          <button class="btn btn-primary">Subir</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm">
+      <h5>Selección de variables</h5>
+      {% if select_form %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="form-label">{{ select_form.x_column.label }}</label>
+            {{ select_form.x_column }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ select_form.y_column.label }}</label>
+            {{ select_form.y_column }}
+          </div>
+          {{ select_form.csv_path }}
+          <button class="btn btn-success mt-2">Generar análisis</button>
+        </form>
+      {% else %}
+        <p class="text-muted">Sube primero un archivo CSV para mostrar las columnas aquí.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm">
+      <h5>Interpretación</h5>
+      {% if interpretation %}
+        <p>{{ interpretation }}</p>
+      {% else %}
+        <p class="text-muted">Aquí aparecerá una interpretación automática del resultado.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card p-3 mb-3 shadow-sm">
+      <h5>Puntos de dispersión</h5>
+      <div class="text-center">
+        {% if plot_url %}
+          <img src="{{ plot_url }}" alt="Gráfico" class="img-fluid" style="max-height:320px;">
+        {% else %}
+          <p class="text-muted">El gráfico aparecerá aquí cuando generes el análisis.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm">
+      <h5>Tabla de resultados</h5>
+      {% if results_table %}
+        <table class="table">
+          <thead>
+            <tr><th>Indicador</th><th>Valor</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Coeficiente (pendiente)</td><td>{{ results_table.coeficiente|floatformat:4 }}</td></tr>
+            <tr><td>Intercepto</td><td>{{ results_table.intercepto|floatformat:4 }}</td></tr>
+            <tr><td>R²</td><td>{{ results_table.R2|floatformat:4 }}</td></tr>
+            <tr><td>MSE</td><td>{{ results_table.MSE|floatformat:4 }}</td></tr>
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">La tabla aparecerá luego del análisis.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert alert-danger mt-3">{{ error }}</div>
+{% endif %}
+{% endblock %}
